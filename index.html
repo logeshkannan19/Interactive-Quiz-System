@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive Quiz System - Test your web development knowledge">
+    <meta name="author" content="Logesh Kannan">
+    <title>Interactive Quiz System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">🎯</span>
+                <h1>Quiz Master</h1>
+            </div>
+            <button class="settings-btn" id="settings-toggle" aria-label="Settings">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Category Selection -->
+            <section id="category-screen" class="screen category-screen">
+                <div class="screen-header">
+                    <h2>Choose Your Challenge</h2>
+                    <p>Select a category to test your knowledge</p>
+                </div>
+                <div class="category-grid">
+                    <button class="category-card" data-category="html">
+                        <span class="category-icon">🌐</span>
+                        <span class="category-name">HTML</span>
+                        <span class="category-count">8 Questions</span>
+                    </button>
+                    <button class="category-card" data-category="css">
+                        <span class="category-icon">🎨</span>
+                        <span class="category-name">CSS</span>
+                        <span class="category-count">7 Questions</span>
+                    </button>
+                    <button class="category-card" data-category="javascript">
+                        <span class="category-icon">⚡</span>
+                        <span class="category-name">JavaScript</span>
+                        <span class="category-count">7 Questions</span>
+                    </button>
+                    <button class="category-card" data-category="all">
+                        <span class="category-icon">🎲</span>
+                        <span class="category-name">Mixed</span>
+                        <span class="category-count">22 Questions</span>
+                    </button>
+                </div>
+                <div class="stats-summary">
+                    <div class="stat-box">
+                        <span class="stat-value" id="total-played">0</span>
+                        <span class="stat-label">Total Played</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-value" id="best-streak">0</span>
+                        <span class="stat-label">Best Streak</span>
+                    </div>
+                    <div class="stat-box highlight">
+                        <span class="stat-value" id="high-score-display">0</span>
+                        <span class="stat-label">High Score</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quiz Screen -->
+            <section id="quiz-screen" class="screen quiz-screen hidden">
+                <div class="quiz-header-bar">
+                    <div class="progress-indicator">
+                        <div class="progress-track">
+                            <div class="progress-fill" id="quiz-progress"></div>
+                        </div>
+                        <span class="progress-text"><span id="current-num">1</span> / <span id="total-num">5</span></span>
+                    </div>
+                    <div class="quiz-stats">
+                        <div class="stat-pill score-pill">
+                            <span class="pill-icon">⭐</span>
+                            <span id="live-score">0</span>
+                        </div>
+                        <div class="stat-pill streak-pill hidden" id="streak-display">
+                            <span class="pill-icon">🔥</span>
+                            <span id="streak-count">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="question-container">
+                    <div class="question-meta">
+                        <span class="difficulty-tag" id="difficulty-tag">Easy</span>
+                        <span class="category-tag" id="category-tag">HTML</span>
+                    </div>
+                    <h2 class="question-text" id="question-text">Question goes here</h2>
+                </div>
+
+                <div class="options-grid" id="options-container">
+                    <!-- Options generated by JS -->
+                </div>
+
+                <div class="quiz-footer">
+                    <div class="timer-display" id="timer-container">
+                        <svg class="timer-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <span id="timer">15</span>
+                        <span class="timer-label">sec</span>
+                    </div>
+                    <button class="skip-btn" id="skip-btn">Skip</button>
+                </div>
+            </section>
+
+            <!-- Results Screen -->
+            <section id="results-screen" class="screen results-screen hidden">
+                <div class="results-header">
+                    <div class="results-icon" id="results-icon">🎉</div>
+                    <h2>Quiz Complete!</h2>
+                </div>
+                
+                <div class="score-circle">
+                    <svg viewBox="0 0 100 100">
+                        <circle class="score-bg" cx="50" cy="50" r="45"></circle>
+                        <circle class="score-progress" cx="50" cy="50" r="45" id="score-circle"></circle>
+                    </svg>
+                    <div class="score-text">
+                        <span class="score-value" id="final-score">0</span>
+                        <span class="score-total">/ <span id="total-questions">5</span></span>
+                    </div>
+                </div>
+
+                <p class="results-message" id="results-message">Great job!</p>
+
+                <div class="results-stats">
+                    <div class="result-stat">
+                        <span class="result-stat-icon">✓</span>
+                        <span class="result-stat-value" id="correct-count">0</span>
+                        <span class="result-stat-label">Correct</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-stat-icon">✗</span>
+                        <span class="result-stat-value" id="incorrect-count">0</span>
+                        <span class="result-stat-label">Incorrect</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-stat-icon">⚡</span>
+                        <span class="result-stat-value" id="max-streak-result">0</span>
+                        <span class="result-stat-label">Best Streak</span>
+                    </div>
+                </div>
+
+                <button class="primary-btn" id="play-again-btn">
+                    <span>Play Again</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 4v6h-6"></path>
+                        <path d="M1 20v-6h6"></path>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                    </svg>
+                </button>
+
+                <button class="secondary-btn" id="change-category-btn">Change Category</button>
+
+                <div class="leaderboard-mini">
+                    <h3>🏆 Top Scores</h3>
+                    <ul id="leaderboard-list"></ul>
+                </div>
+            </section>
+        </main>
+
+        <!-- Settings Modal -->
+        <div class="modal-overlay hidden" id="settings-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3>Settings</h3>
+                    <button class="modal-close" id="close-settings">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="setting-group">
+                        <label for="time-limit">Time per Question</label>
+                        <div class="setting-control">
+                            <input type="range" id="time-limit" min="5" max="60" value="15">
+                            <span class="setting-value" id="time-value">15s</span>
+                        </div>
+                    </div>
+                    <div class="setting-group">
+                        <label for="question-count">Questions per Quiz</label>
+                        <div class="setting-control">
+                            <input type="range" id="question-count" min="3" max="10" value="5">
+                            <span class="setting-value" id="count-value">5</span>
+                        </div>
+                    </div>
+                    <div class="setting-group toggle-group">
+                        <label for="sound-toggle">Sound Effects</label>
+                        <label class="toggle">
+                            <input type="checkbox" id="sound-toggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="text-btn danger" id="clear-data">Reset All Data</button>
+                    <button class="primary-btn small" id="save-settings">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div class="toast hidden" id="toast">
+            <span class="toast-message"></span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
