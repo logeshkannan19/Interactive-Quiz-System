@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz App</title>
+    <style>
+        /* Basic reset and body styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Quiz container */
+        .quiz-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+        }
+
+        /* Header styling */
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .quiz-header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .question-counter {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Question styling */
+        .question-text {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        /* Options styling */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        /* Selected answer highlight */
+        .option-btn.selected {
+            border-color: #667eea;
+            background: #e8ecff;
+        }
+
+        /* Correct answer highlight */
+        .option-btn.correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        /* Incorrect answer highlight */
+        .option-btn.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        /* Timer styling */
+        .timer-container {
+            margin-top: 20px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .timer {
+            font-size: 18px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .timer-warning {
+            color: #dc3545;
+        }
+
+        /* Results section */
+        .results-container {
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 48px;
+            color: #667eea;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .score-message {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        /* Restart button */
+        .restart-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Hide elements */
+        .hidden {
+            display: none;
+        }
+
+        /* Progress bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* Category selection */
+        .category-section {
+            text-align: center;
+        }
+
+        .category-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .category-btn {
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .category-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .category-icon {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        /* High score badge */
+        .high-score {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ffd700;
+            color: #333;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .quiz-container {
+            position: relative;
+        }
+
+        /* Animated entrance */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        /* Stats row */
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Streak indicator */
+        .streak-container {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .streak-flame {
+            font-size: 24px;
+            animation: pulse 0.5s ease infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.2); }
+        }
+
+        .streak-count {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        /* Settings modal */
+        .settings-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .settings-modal {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .settings-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .setting-item {
+            margin-bottom: 15px;
+        }
+
+        .setting-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .setting-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .setting-input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .settings-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .settings-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        /* Leaderboard */
+        .leaderboard-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .leaderboard-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .leaderboard-list {
+            list-style: none;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .leaderboard-rank {
+            font-weight: bold;
+            color: #667eea;
+            width: 30px;
+        }
+
+        .leaderboard-category {
+            flex: 1;
+            color: #333;
+        }
+
+        .leaderboard-score {
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        /* Difficulty badge */
+        .difficulty-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .difficulty-easy {
+            background: #d4edda;
+            color: #28a745;
+        }
+
+        .difficulty-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .difficulty-hard {
+            background: #f8d7da;
+            color: #dc3545;
+        }
+
+        /* Confetti animation */
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: 0;
+            animation: confetti-fall 3s linear forwards;
+            z-index: 2000;
+        }
+
+        /* Settings button */
+        .settings-icon {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container" style="position: relative;">
+        <!-- Settings Button -->
+        <button class="settings-icon" id="settings-btn" title="Settings">⚙️</button>
+
+        <!-- High Score Badge -->
+        <div class="high-score hidden" id="high-score-badge">
+            High Score: <span id="high-score-value">0</span>
+        </div>
+
+        <!-- Category Selection -->
+        <div id="category-section" class="category-section">
+            <h1>Choose a Category</h1>
+            <p style="color: #666; margin-top: 10px;">Test your knowledge!</p>
+            <div class="category-grid">
+                <button class="category-btn" onclick="startCategory('html')">
+                    <span class="category-icon">🌐</span>
+                    HTML
+                </button>
+                <button class="category-btn" onclick="startCategory('css')">
+                    <span class="category-icon">🎨</span>
+                    CSS
+                </button>
+                <button class="category-btn" onclick="startCategory('javascript')">
+                    <span class="category-icon">⚡</span>
+                    JavaScript
+                </button>
+                <button class="category-btn" onclick="startCategory('all')">
+                    <span class="category-icon">📚</span>
+                    Mixed
+                </button>
+            </div>
+        </div>
+        <div id="quiz-section" class="hidden">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+            </div>
+            
+            <div class="quiz-header">
+                <h1>Quiz Time!</h1>
+                <p class="question-counter">Question <span id="current-question">1</span> of <span id="total-questions">5</span></p>
+                <span class="difficulty-badge difficulty-easy" id="difficulty-badge">Easy</span>
+            </div>
+            
+            <p class="question-text" id="question-text">Question will appear here</p>
+            
+            <div class="options-container" id="options-container">
+                <!-- Options will be generated here -->
+            </div>
+            
+            <div class="timer-container">
+                <p class="timer">Time remaining: <span id="timer">15</span>s</p>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-item">
+                    <span>Score:</span>
+                    <span id="live-score" style="font-weight: 600; color: #667eea;">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>Category:</span>
+                    <span id="current-category">HTML</span>
+                </div>
+            </div>
+
+            <div class="streak-container hidden" id="streak-container">
+                <span class="streak-flame">🔥</span>
+                <span class="streak-count" id="streak-count">0</span>
+            </div>
+        </div>
+
+        <!-- Results section -->
+        <div id="results-section" class="results-container hidden">
+            <h1>Quiz Complete!</h1>
+            <p class="score-display" id="score-display">0/5</p>
+            <p class="score-message" id="score-message">Great job!</p>
+            <button class="restart-btn" id="restart-btn">Play Again</button>
+            
+            <!-- Leaderboard -->
+            <div class="leaderboard-section">
+                <h3 class="leaderboard-title">🏆 Your Best Scores</h3>
+                <ul class="leaderboard-list" id="leaderboard-list">
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="settings-overlay hidden" id="settings-modal">
+        <div class="settings-modal">
+            <h2 class="settings-title">⚙️ Settings</h2>
+            
+            <div class="setting-item">
+                <label class="setting-label">Time per question (seconds)</label>
+                <input type="number" class="setting-input" id="time-setting" value="15" min="5" max="60">
+            </div>
+            
+            <div class="setting-item">
+                <label class="setting-label">Questions per quiz</label>
+                <input type="number" class="setting-input" id="question-count-setting" value="5" min="3" max="10">
+            </div>
+
+            <div class="setting-item">
+                <label class="setting-label">
+                    <input type="checkbox" id="sound-setting" checked> Sound effects
+                </label>
+            </div>
+            
+            <div class="settings-buttons">
+                <button class="settings-btn cancel-btn" id="cancel-settings">Cancel</button>
+                <button class="settings-btn save-btn" id="save-settings">Save</button>
+            </div>
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <button class="settings-btn" style="background: #dc3545; color: white;" id="clear-data">Clear All Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // QUESTIONS ARRAY WITH CATEGORIES AND DIFFICULTY
+        // Each question has: text, options, correct answer, category, and difficulty
+        // ========================================
+        const allQuestions = [
+            {
+                text: "What does HTML stand for?",
+                options: [
+                    "Hyper Text Markup Language",
+                    "High Tech Modern Language",
+                    "Hyper Transfer Markup Language",
+                    "Home Tool Markup Language"
+                ],
+                correctAnswer: 0,
+                category: "html",
+                difficulty: "easy"
+            },
+            {
+                text: "Which CSS property is used to change text color?",
+                options: [
+                    "text-color",
+                    "font-color",
+                    "color",
+                    "text-style"
+                ],
+                correctAnswer: 2,
+                category: "css",
+                difficulty: "easy"
+            },
+            {
+                text: "What does CSS stand for?",
+                options: [
+                    "Computer Style Sheets",
+                    "Creative Style Sheets",
+                    "Cascading Style Sheets",
+                    "Colorful Style Sheets"
+                ],
+                correctAnswer: 2,
+                category: "css",
+                difficulty: "easy"
+            },
+            {
+                text: "Which HTML tag is used for the largest heading?",
+                options: [
+                    "<h6>",
+                    "<h1>",
+                    "<heading>",
+                    "<head>"
+                ],
+                correctAnswer: 1,
+                category: "html",
+                difficulty: "easy"
+            },
+            {
+                text: "What is JavaScript primarily used for?",
+                options: [
+                    "Styling web pages",
+                    "Creating database schemas",
+                    "Adding interactivity to web pages",
+                    "Defining web page structure"
+                ],
+                correctAnswer: 2,
+                category: "javascript",
+                difficulty: "easy"
+            },
+            {
+                text: "Which HTML attribute is used to define inline styles?",
+                options: [
+                    "class",
+                    "styles",
+                    "style",
+                    "font"
+                ],
+                correctAnswer: 2,
+                category: "html",
+                difficulty: "easy"
+            },
+            {
+                text: "What is the correct CSS syntax?",
+                options: [
+                    "body:color=black;",
+                    "body {color: black;}",
+                    "{body:color=black;}",
+                    "body {color: black}"
+                ],
+                correctAnswer: 1,
+                category: "css",
+                difficulty: "medium"
+            },
+            {
+                text: "How do you declare a variable in JavaScript?",
+                options: [
+                    "variable x = 5",
+                    "v x = 5",
+                    "let x = 5",
+                    "int x = 5"
+                ],
+                correctAnswer: 2,
+                category: "javascript",
+                difficulty: "easy"
+            },
+            {
+                text: "Which tag is used for creating a hyperlink?",
+                options: [
+                    "<link>",
+                    "<a>",
+                    "<href>",
+                    "<url>"
+                ],
+                correctAnswer: 1,
+                category: "html",
+                difficulty: "easy"
+            },
+            {
+                text: "What is the output of: console.log(typeof [])?",
+                options: [
+                    "array",
+                    "object",
+                    "list",
+                    "undefined"
+                ],
+                correctAnswer: 1,
+                category: "javascript",
+                difficulty: "medium"
+            },
+            {
+                text: "Which CSS property controls the text size?",
+                options: [
+                    "text-size",
+                    "font-style",
+                    "font-size",
+                    "text-style"
+                ],
+                correctAnswer: 2,
+                category: "css",
+                difficulty: "easy"
+            },
+            {
+                text: "What does DOM stand for in web development?",
+                options: [
+                    "Document Object Model",
+                    "Data Object Mode",
+                    "Digital Option Manager",
+                    "Document Orientation Model"
+                ],
+                correctAnswer: 0,
+                category: "javascript",
+                difficulty: "medium"
+            },
+            {
+                text: "Which CSS property is used to make a flex container?",
+                options: [
+                    "display: flexbox",
+                    "display: flex",
+                    "display: block",
+                    "display: inline"
+                ],
+                correctAnswer: 1,
+                category: "css",
+                difficulty: "medium"
+            },
+            {
+                text: "What is the correct way to link an external JavaScript file?",
+                options: [
+                    "<script href='script.js'>",
+                    "<script src='script.js'>",
+                    "<js src='script.js'>",
+                    "<link js='script.js'>"
+                ],
+                correctAnswer: 1,
+                category: "html",
+                difficulty: "medium"
+            },
+            {
+                text: "Which method is used to add an element to the end of an array?",
+                options: [
+                    "push()",
+                    "pop()",
+                    "shift()",
+                    "unshift()"
+                ],
+                correctAnswer: 0,
+                category: "javascript",
+                difficulty: "easy"
+            },
+            {
+                text: "What does the 'z-index' property do in CSS?",
+                options: [
+                    "Changes text size",
+                    "Controls element stacking order",
+                    "Sets zoom level",
+                    "Adds animation"
+                ],
+                correctAnswer: 1,
+                category: "css",
+                difficulty: "medium"
+            },
+            {
+                text: "What is the correct HTML for creating a checkbox?",
+                options: [
+                    "<input type='check'>",
+                    "<checkbox>",
+                    "<input type='checkbox'>",
+                    "<check>"
+                ],
+                correctAnswer: 2,
+                category: "html",
+                difficulty: "easy"
+            },
+            {
+                text: "What is a closure in JavaScript?",
+                options: [
+                    "A way to close the browser",
+                    "A function with access to its outer scope",
+                    "A method to end loops",
+                    "A type of error"
+                ],
+                correctAnswer: 1,
+                category: "javascript",
+                difficulty: "hard"
+            },
+            {
+                text: "Which CSS selector has the highest specificity?",
+                options: [
+                    "element",
+                    "class",
+                    "id",
+                    "universal"
+                ],
+                correctAnswer: 2,
+                category: "css",
+                difficulty: "medium"
+            },
+            {
+                text: "What is the purpose of the 'alt' attribute in img tags?",
+                options: [
+                    "Sets image size",
+                    "Provides alternative text for accessibility",
+                    "Adds animation",
+                    "Links to another page"
+                ],
+                correctAnswer: 1,
+                category: "html",
+                difficulty: "easy"
+            },
+            {
+                text: "What does 'async' do in JavaScript?",
+                options: [
+                    "Makes code run synchronously",
+                    "Allows asynchronous execution",
+                    "Creates a new thread",
+                    "Disables error handling"
+                ],
+                correctAnswer: 1,
+                category: "javascript",
+                difficulty: "hard"
+            },
+            {
+                text: "What is the CSS Box Model?",
+                options: [
+                    "A JavaScript framework",
+                    "Content + padding + border + margin",
+                    "A layout system",
+                    "An animation technique"
+                ],
+                correctAnswer: 1,
+                category: "css",
+                difficulty: "medium"
+            }
+        ];
+
+        let questions = [];
+        let currentCategory = "";
+
+        // ========================================
+        // VARIABLES
+        // ========================================
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timer;
+        let streak = 0;
+        let maxStreak = 0;
+        
+        // Settings (loaded from localStorage or defaults)
+        let TIME_PER_QUESTION = parseInt(localStorage.getItem('quizTimeSetting')) || 15;
+        let QUESTIONS_PER_QUIZ = parseInt(localStorage.getItem('quizQuestionCount')) || 5;
+        let soundEnabled = localStorage.getItem('quizSoundEnabled') !== 'false';
+
+        // ========================================
+        // DOM ELEMENTS
+        // ========================================
+        const quizSection = document.getElementById('quiz-section');
+        const resultsSection = document.getElementById('results-section');
+        const categorySection = document.getElementById('category-section');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const currentQuestionSpan = document.getElementById('current-question');
+        const totalQuestionsSpan = document.getElementById('total-questions');
+        const timerSpan = document.getElementById('timer');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreMessage = document.getElementById('score-message');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const liveScoreSpan = document.getElementById('live-score');
+        const currentCategorySpan = document.getElementById('current-category');
+        const highScoreBadge = document.getElementById('high-score-badge');
+        const highScoreValue = document.getElementById('high-score-value');
+        const streakContainer = document.getElementById('streak-container');
+        const streakCount = document.getElementById('streak-count');
+        const difficultyBadge = document.getElementById('difficulty-badge');
+        
+        // Settings elements
+        const settingsBtn = document.getElementById('settings-btn');
+        const settingsModal = document.getElementById('settings-modal');
+        const timeSetting = document.getElementById('time-setting');
+        const questionCountSetting = document.getElementById('question-count-setting');
+        const soundSetting = document.getElementById('sound-setting');
+        const saveSettings = document.getElementById('save-settings');
+        const cancelSettings = document.getElementById('cancel-settings');
+        const clearData = document.getElementById('clear-data');
+        const leaderboardList = document.getElementById('leaderboard-list');
+
+        // ========================================
+        // HIGH SCORE (using localStorage)
+        // ========================================
+        let highScore = parseInt(localStorage.getItem('quizHighScore')) || 0;
+        highScoreValue.textContent = highScore;
+
+        // ========================================
+        // LOAD LEADERBOARD
+        // ========================================
+        function loadLeaderboard() {
+            const scores = JSON.parse(localStorage.getItem('quizScores')) || [];
+            scores.sort((a, b) => b.score - a.score);
+            const top5 = scores.slice(0, 5);
+            
+            if (top5.length === 0) {
+                leaderboardList.innerHTML = '<li class="leaderboard-item"><span style="color: #999;">No scores yet. Play a quiz!</span></li>';
+                return;
+            }
+            
+            leaderboardList.innerHTML = top5.map((s, i) => `
+                <li class="leaderboard-item">
+                    <span class="leaderboard-rank">${i + 1}</span>
+                    <span class="leaderboard-category">${s.category.toUpperCase()}</span>
+                    <span class="leaderboard-score">${s.score}/${s.total}</span>
+                </li>
+            `).join('');
+        }
+
+        // Save score to leaderboard
+        function saveScore(category, score, total) {
+            const scores = JSON.parse(localStorage.getItem('quizScores')) || [];
+            scores.push({ category, score, total, date: Date.now() });
+            // Keep only last 20 scores
+            if (scores.length > 20) scores.shift();
+            localStorage.setItem('quizScores', JSON.stringify(scores));
+            loadLeaderboard();
+        }
+
+        // Load leaderboard on init
+        loadLeaderboard();
+
+        // ========================================
+        // SETTINGS MODAL
+        // ========================================
+        settingsBtn.addEventListener('click', () => {
+            timeSetting.value = TIME_PER_QUESTION;
+            questionCountSetting.value = QUESTIONS_PER_QUIZ;
+            soundSetting.checked = soundEnabled;
+            settingsModal.classList.remove('hidden');
+        });
+
+        cancelSettings.addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+        });
+
+        saveSettings.addEventListener('click', () => {
+            TIME_PER_QUESTION = parseInt(timeSetting.value) || 15;
+            QUESTIONS_PER_QUIZ = parseInt(questionCountSetting.value) || 5;
+            soundEnabled = soundSetting.checked;
+            
+            localStorage.setItem('quizTimeSetting', TIME_PER_QUESTION);
+            localStorage.setItem('quizQuestionCount', QUESTIONS_PER_QUIZ);
+            localStorage.setItem('quizSoundEnabled', soundEnabled);
+            
+            settingsModal.classList.add('hidden');
+        });
+
+        clearData.addEventListener('click', () => {
+            if (confirm('Clear all quiz data? This will reset high scores and leaderboard.')) {
+                localStorage.clear();
+                highScore = 0;
+                highScoreValue.textContent = '0';
+                loadLeaderboard();
+                settingsModal.classList.add('hidden');
+            }
+        });
+
+        // ========================================
+        // CONFETTI EFFECT
+        // ========================================
+        function showConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#667eea', '#ff9f43'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        // ========================================
+        // START CATEGORY
+        // Filter questions by category and start quiz
+        // ========================================
+        function startCategory(category) {
+            currentCategory = category;
+            
+            // Filter questions based on category
+            if (category === 'all') {
+                questions = [...allQuestions];
+            } else {
+                questions = allQuestions.filter(q => q.category === category);
+            }
+            
+            // Shuffle and take configured number of questions
+            questions = questions.sort(() => Math.random() - 0.5).slice(0, QUESTIONS_PER_QUIZ);
+            
+            // Show category name
+            currentCategorySpan.textContent = category.toUpperCase();
+            
+            // Hide category section, show quiz
+            categorySection.style.display = 'none';
+            quizSection.classList.remove('hidden');
+            highScoreBadge.classList.remove('hidden');
+            
+            // Reset streak
+            streak = 0;
+            maxStreak = 0;
+            streakContainer.classList.add('hidden');
+            
+            // Reset and start
+            currentQuestionIndex = 0;
+            score = 0;
+            liveScoreSpan.textContent = score;
+            totalQuestionsSpan.textContent = questions.length;
+            loadQuestion();
+        }
+
+        // ========================================
+        // LOAD A QUESTION
+        // Displays the current question and its options
+        // ========================================
+        function loadQuestion() {
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            // Update question text and counter
+            questionText.textContent = currentQuestion.text;
+            currentQuestionSpan.textContent = currentQuestionIndex + 1;
+            
+            // Update progress bar
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressBar.style.width = progress + '%';
+            
+            // Update difficulty badge
+            const difficulty = currentQuestion.difficulty || 'easy';
+            difficultyBadge.textContent = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+            difficultyBadge.className = `difficulty-badge difficulty-${difficulty}`;
+            
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+            
+            // Create buttons for each option
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.addEventListener('click', () => selectAnswer(index));
+                optionsContainer.appendChild(button);
+            });
+            
+            // Start the timer
+            startTimer();
+        }
+
+        // ========================================
+        // SELECT ANSWER
+        // Called when user clicks an option
+        // ========================================
+        function selectAnswer(selectedIndex) {
+            // Stop the timer
+            clearInterval(timer);
+            
+            const currentQuestion = questions[currentQuestionIndex];
+            const options = optionsContainer.querySelectorAll('.option-btn');
+            
+            // Check if answer is correct
+            if (selectedIndex === currentQuestion.correctAnswer) {
+                score++;
+                streak++;
+                if (streak > maxStreak) maxStreak = streak;
+                if (streak >= 2) {
+                    streakContainer.classList.remove('hidden');
+                    streakCount.textContent = streak;
+                }
+                liveScoreSpan.textContent = score;
+                options[selectedIndex].classList.add('correct');
+            } else {
+                streak = 0;
+                streakContainer.classList.add('hidden');
+                options[selectedIndex].classList.add('incorrect');
+                // Show correct answer
+                options[currentQuestion.correctAnswer].classList.add('correct');
+            }
+            
+            // Disable all options
+            options.forEach(option => {
+                option.disabled = true;
+                option.style.cursor = 'default';
+            });
+            
+            // Wait 1.5 seconds then move to next question
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1500);
+        }
+
+        // ========================================
+        // TIMER FUNCTIONS
+        // ========================================
+        function startTimer() {
+            let timeLeft = TIME_PER_QUESTION;
+            timerSpan.textContent = timeLeft;
+            timerSpan.parentElement.classList.remove('timer-warning');
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                timerSpan.textContent = timeLeft;
+                
+                // Add warning style when time is low
+                if (timeLeft <= 5) {
+                    timerSpan.parentElement.classList.add('timer-warning');
+                }
+                
+                // Time's up - auto move to next question
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    handleTimeUp();
+                }
+            }, 1000);
+        }
+
+        function handleTimeUp() {
+            const options = optionsContainer.querySelectorAll('.option-btn');
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            // Show correct answer
+            options[currentQuestion.correctAnswer].classList.add('correct');
+            
+            // Disable all options
+            options.forEach(option => {
+                option.disabled = true;
+                option.style.cursor = 'default';
+            });
+            
+            // Move to next question after delay
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1500);
+        }
+
+        // ========================================
+        // SHOW RESULTS
+        // Displays final score and restart option
+        // ========================================
+        function showResults() {
+            quizSection.classList.add('hidden');
+            highScoreBadge.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+            
+            const percentage = (score / questions.length) * 100;
+            
+            scoreDisplay.textContent = `${score} / ${questions.length}`;
+            
+            // Save score to leaderboard
+            saveScore(currentCategory, score, questions.length);
+            
+            // Update high score
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('quizHighScore', highScore);
+                highScoreValue.textContent = highScore;
+                scoreMessage.innerHTML = `🎉 New High Score! 🎉<br>${getScoreMessage(percentage)}`;
+                // Show confetti on perfect score
+                if (percentage === 100) {
+                    showConfetti();
+                }
+            } else {
+                scoreMessage.textContent = getScoreMessage(percentage);
+            }
+        }
+
+        function getScoreMessage(percentage) {
+            if (percentage === 100) return "Perfect score! Amazing!";
+            if (percentage >= 80) return "Great job! You did well!";
+            if (percentage >= 60) return "Good effort! Keep learning!";
+            return "Keep practicing! You'll get better!";
+        }
+
+        // ========================================
+        // RESTART QUIZ
+        // Goes back to category selection
+        // ========================================
+        restartBtn.addEventListener('click', () => {
+            resultsSection.classList.add('hidden');
+            categorySection.style.display = 'block';
+        });
+
+        // ========================================
+        // START THE QUIZ
+        // Show category selection on page load
+        // ========================================
+        // Quiz starts when user selects a category
+    </script>
+</body>
+</html>
